@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: ["**"]
+
+jobs:
+  test:
+    name: Lint, Typecheck & Test
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: [18.x, 20.x]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type-check
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Run tests with coverage
+        run: npm test
+        env:
+          NODE_ENV: test
+          PORT: 3001
+          CACHE_TTL: 5
+          REQUEST_TIMEOUT: 8000
+          CONCURRENCY_LIMIT: 10
+          RATE_LIMIT_WINDOW_MS: 900000
+          RATE_LIMIT_MAX: 100
+          LOG_LEVEL: silent
+
+      - name: Upload coverage report
+        uses: actions/upload-artifact@v4
+        if: matrix.node-version == '20.x'
+        with:
+          name: coverage-report
+          path: coverage/
+          retention-days: 7
+
+      - name: Coverage summary (Node 20 only)
+        if: matrix.node-version == '20.x'
+        run: |
+          echo "## Coverage Summary" >> $GITHUB_STEP_SUMMARY
+          cat coverage/coverage-summary.json 2>/dev/null | node -e "
+            const data = require('fs').readFileSync('/dev/stdin', 'utf8');
+            const summary = JSON.parse(data).total;
+            console.log('| Metric | % | Covered | Total |');
+            console.log('|--------|---|---------|-------|');
+            for (const [key, val] of Object.entries(summary)) {
+              console.log(\`| \${key} | \${val.pct}% | \${val.covered} | \${val.total} |\`);
+            }
+          " >> $GITHUB_STEP_SUMMARY || echo "Coverage summary not available"
