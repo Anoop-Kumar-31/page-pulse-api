@@ -1,8 +1,11 @@
 module.exports = {
   preset: 'ts-jest',
   testEnvironment: 'node',
-  roots: ['<rootDir>/tests'],
-  testMatch: ['**/*.test.ts'],
+  // Run before any module is required in the Jest worker — needed to polyfill
+  // the `File` Web API global on Node 18 (cheerio@1.0.0 → undici uses it at
+  // module-evaluation time; it became a Node global only in v20).
+  setupFiles: ['<rootDir>/tests/setup/node18-polyfills.ts'],
+  testMatch: ['**/tests/**/*.test.ts'],
   transform: {
     '^.+\\.ts$': ['ts-jest', {
       tsconfig: 'tsconfig.test.json',
