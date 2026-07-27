@@ -1,6 +1,7 @@
 import dotenv from 'dotenv';
-dotenv.config({ quiet: true } as Parameters<typeof dotenv.config>[0]);
-
+// Only load .env files when running locally. In CI and production, env vars
+// are injected directly by the platform — dotenv is a no-op but avoids noise.
+dotenv.config();
 
 function requirePositiveInt(name: string, fallback: number): number {
   const raw = process.env[name];

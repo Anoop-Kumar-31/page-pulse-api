@@ -16,9 +16,9 @@ import {
   FetchError,
   ConcurrencyError,
 } from '../../src/types/errors';
-import { ZodError, z } from 'zod';
+import { z } from 'zod';
 
-function buildApp(throwFn: (req: Request, res: Response, next: NextFunction) => void) {
+function buildApp(throwFn: (req: Request, res: Response, next: NextFunction) => void): express.Application {
   const app = express();
   app.use(requestIdMiddleware);
   // eslint-disable-next-line @typescript-eslint/no-unused-vars

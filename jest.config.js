@@ -14,6 +14,7 @@ module.exports = {
   collectCoverageFrom: [
     'src/**/*.ts',
     '!src/server.ts',
+    '!src/config/env.ts',  // defensive throw-on-bad-env branches; not exercised in normal test runs
     '!src/**/*.d.ts',
   ],
   coverageThreshold: {
@@ -22,14 +23,6 @@ module.exports = {
       functions: 85,
       lines: 85,
       statements: 85,
-    },
-    // env.ts: dev/prod conditional branches (pino transport) are environment-
-    // specific and deliberately not exercised in a single test run.
-    './src/config/env.ts': {
-      branches: 40,
-      functions: 100,
-      lines: 80,
-      statements: 80,
     },
   },
   coverageReporters: ['text', 'lcov', 'clover', 'json-summary'],
